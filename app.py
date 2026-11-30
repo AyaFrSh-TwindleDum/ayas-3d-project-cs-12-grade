@@ -1,3 +1,4 @@
+import os
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -116,33 +117,38 @@ def train_model_from_data():
   X = clean_df[feature_cols].to_numpy(dtype=float)
   y = clean_df[target_col].to_numpy(dtype=float)
 
-  X_train, X_test, y_train, y_test = train_test_split(
-      X, y, test_size=0.2, random_state=42
-  )
+  rng = np.random.default_rng(42)
+  indices = rng.permutation(len(X))
+  split_idx = int(len(X) * 0.8)
+  train_idx, test_idx = indices[:split_idx], indices[split_idx:]
+
+  X_train, X_test = X[train_idx], X[test_idx]
+  y_train, y_test = y[train_idx], y[test_idx]
 
   baseline_mean = float(np.mean(y_train))
-  baseline_pred_test = np.full_like(
-      y_test, fill_value=baseline_mean, dtype=float
-  )
-  baseline_mse = float(mean_squared_error(y_test, baseline_pred_test))
+  baseline_pred_test = np.full_like(y_test, fill_value=baseline_mean, dtype=float)
+  baseline_mse = float(np.mean((y_test - baseline_pred_test) ** 2))
 
-  scaler = StandardScaler()
-  X_train_scaled = scaler.fit_transform(X_train)
-  X_test_scaled = scaler.transform(X_test)
+  mean_vals = np.mean(X_train, axis=0)
+  std_vals = np.std(X_train, axis=0)
+  std_vals = np.where(std_vals == 0, 1.0, std_vals)
 
-  model = LinearRegression()
-  model.fit(X_train_scaled, y_train)
+  X_train_scaled = (X_train - mean_vals) / std_vals
+  X_test_scaled = (X_test - mean_vals) / std_vals
 
-  y_pred_test = model.predict(X_test_scaled)
-  model_mse = float(mean_squared_error(y_test, y_pred_test))
+  A_train = np.column_stack([X_train_scaled, np.ones(len(X_train_scaled))])
+  params, _, _, _ = np.linalg.lstsq(A_train, y_train, rcond=None)
+  weights = params[:-1]
+  bias = float(params[-1])
+
+  y_pred_test = X_test_scaled @ weights + bias
+  model_mse = float(np.mean((y_test - y_pred_test) ** 2))
 
   sample_df = clean_df.sample(n=min(5, len(clean_df)), random_state=42)
   game_books = []
   title_col = "title" if "title" in sample_df.columns else None
   for idx, row in sample_df.iterrows():
-    book_title = (
-        str(row[title_col])[:45] if title_col else f"ספר #{int(idx)}"
-    )
+    book_title = str(row[title_col])[:45] if title_col else f"ספר #{int(idx)}"
     game_books.append({
         "title": book_title,
         "pages": int(row["num_pages"]),
@@ -151,19 +157,19 @@ def train_model_from_data():
         "real_rating": round(float(row[target_col]), 2),
     })
 
-  return model, scaler, baseline_mse, model_mse, len(clean_df), game_books
+  return weights, bias, mean_vals, std_vals, baseline_mse, model_mse, len(clean_df), game_books
 
 
 with st.spinner("טוען נתוני ספרים ומאמן את המודל..."):
-  model, scaler, baseline_mse, model_mse, total_books, game_dataset = (
+  weights, bias, mean_vals, std_vals, baseline_mse, model_mse, total_books, game_dataset = (
       train_model_from_data()
   )
 
 
 def predict_rating(pages, reviews, ratings):
-  X_in = np.array([[pages, reviews, ratings]], dtype=float)
-  X_in_scaled = scaler.transform(X_in)
-  pred = float(model.predict(X_in_scaled)[0])
+  x_in = np.array([pages, reviews, ratings], dtype=float)
+  x_scaled = (x_in - mean_vals) / std_vals
+  pred = float(x_scaled @ weights + bias)
   return round(float(np.clip(pred, 1.0, 5.0)), 2)
 
 
@@ -203,7 +209,7 @@ with st.sidebar:
   )
   st.latex(r"\hat{y} = w_1 \tilde{x}_1 + w_2 \tilde{x}_2 + w_3 \tilde{x}_3 + b")
   st.caption(
-      f"מספר ספרים בנתונים הנקיים: {total_books:,} | Bias: {model.intercept_:.3f}"
+      f"מספר ספרים בנתונים הנקיים: {total_books:,} | Bias: {bias:.3f}"
   )
 
 st.markdown(
@@ -253,7 +259,7 @@ with tab1:
         <div class="result-banner">
             <div style="font-size: 1.2rem; color: #ffffff; font-weight: 700;">דירוג מנובא עבור ספר עם {pages_in} עמודים, {reviews_in:,} ביקורות ו-{ratings_in:,} דירוגים</div>
             <div class="result-score">{pred_val:.2f} <span style="font-size: 2rem; color: #cbd5e0;">/ 5.0</span></div>
-            <div style="font-size: 0.95rem; color: #63b3ed; font-weight: 500;">מודל רגרסיה ליניארית לאחר StandardScaler • Test MSE: {model_mse:.4f}</div>
+            <div style="font-size: 0.95rem; color: #63b3ed; font-weight: 500;">מודל רגרסיה ליניארית לאחר נרמול • Test MSE: {model_mse:.4f}</div>
         </div>
         """,
         unsafe_allow_html=True,
