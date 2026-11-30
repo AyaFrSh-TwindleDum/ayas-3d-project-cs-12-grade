@@ -5,7 +5,7 @@ import streamlit as st
 
 st.set_page_config(
     page_title="Book Rating Predictor & Game",
-    page_icon="📚",
+    page_icon="📖",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -13,75 +13,120 @@ st.set_page_config(
 st.markdown(
     """
     <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
     .stApp {
-        background-color: #0b0e14;
-        color: #ffffff;
-        font-family: 'Inter', -apple-system, sans-serif;
+        background-color: #FAF7F2;
+        color: #2C241E;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     .main-title {
-        color: #f6ad55;
-        font-weight: 900;
-        font-size: 2.5rem;
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        color: #3E2C23;
+        font-weight: 700;
+        font-size: 2.8rem;
         text-align: center;
-        letter-spacing: -0.5px;
-        margin-top: 10px;
+        letter-spacing: -0.3px;
+        margin-top: 8px;
+        margin-bottom: 4px;
     }
     .sub-title {
-        color: #e2e8f0;
-        font-weight: 600;
-        font-size: 1.1rem;
+        color: #7A695E;
+        font-weight: 500;
+        font-size: 1.02rem;
         text-align: center;
         margin-bottom: 2rem;
     }
 
     .result-banner {
-        background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
-        border: 2px solid #f6ad55;
-        border-radius: 16px;
-        padding: 25px;
+        background-color: #FFFFFF;
+        border: 1px solid #E6DDD2;
+        border-top: 4px solid #C89F8A;
+        border-radius: 20px;
+        padding: 28px 24px;
         text-align: center;
-        box-shadow: 0 0 20px rgba(246, 173, 85, 0.25);
-        margin-top: 15px;
+        box-shadow: 0 10px 28px rgba(62, 44, 35, 0.06);
+        margin-top: 18px;
     }
     .result-score {
-        font-size: 3.8rem;
-        font-weight: 900;
-        color: #f6ad55;
-        margin: 10px 0;
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: 4rem;
+        font-weight: 700;
+        color: #8C5843;
+        margin: 8px 0;
+        line-height: 1.1;
     }
 
     .game-card {
-        background-color: #151923;
-        border: 1px solid #4a5568;
-        border-radius: 12px;
-        padding: 20px;
-        margin-bottom: 15px;
-        color: #ffffff;
+        background-color: #FFFFFF;
+        border: 1px solid #EAE2D7;
+        border-radius: 18px;
+        padding: 22px 24px;
+        margin-bottom: 16px;
+        color: #2C241E;
+        box-shadow: 0 6px 20px rgba(62, 44, 35, 0.04);
     }
 
     [data-testid="stSidebar"] {
-        background-color: #11141d !important;
-        border-right: 1px solid #4a5568;
+        background-color: #F3ECE2 !important;
+        border-right: 1px solid #E4DACB;
     }
     .sidebar-header {
-        color: #f6ad55;
-        font-size: 1.15rem;
+        color: #6E4735;
+        font-size: 0.92rem;
         font-weight: 700;
-        margin-top: 15px;
-        margin-bottom: 10px;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+        margin-top: 14px;
+        margin-bottom: 8px;
+    }
+
+    .stTabs [data-baseweb="tab-list"] {
+        gap: 10px;
+        justify-content: center;
+        background-color: transparent;
+    }
+    .stTabs [data-baseweb="tab"] {
+        background-color: #F3ECE2;
+        border-radius: 999px;
+        padding: 8px 20px;
+        color: #5C4B41;
+        font-weight: 600;
+        border: 1px solid #E4DACB;
+    }
+    .stTabs [aria-selected="true"] {
+        background-color: #8C5843 !important;
+        color: #FFFFFF !important;
+        border-color: #8C5843 !important;
+    }
+
+    .stButton > button[kind="primary"],
+    .stFormSubmitButton > button {
+        background-color: #8C5843;
+        color: #FFFFFF;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        padding: 0.55rem 1.2rem;
+    }
+    .stButton > button[kind="primary"]:hover,
+    .stFormSubmitButton > button:hover {
+        background-color: #734533;
+        color: #FFFFFF;
     }
 
     p, span, label, div {
-        color: #edf2f7;
+        color: #2C241E;
     }
 
     .footer-text {
-        color: #cbd5e0;
-        font-size: 0.9rem;
+        color: #8E7E73;
+        font-size: 0.88rem;
         font-weight: 500;
         text-align: center;
-        margin-top: 40px;
+        margin-top: 44px;
+        padding-bottom: 16px;
     }
     </style>
 """,
@@ -174,10 +219,10 @@ def predict_rating(pages, reviews, ratings):
 
 
 with st.sidebar:
-  st.title("📚 פרויקט 3: רגרסיה בשלושה מאפיינים")
+  st.title("📖 פרויקט 3: רגרסיה בשלושה מאפיינים")
 
   st.markdown(
-      '<div class="sidebar-header">🎯 סקירת המודל</div>', unsafe_allow_html=True
+      '<div class="sidebar-header">סקירת המודל</div>', unsafe_allow_html=True
   )
   st.markdown("""
     * **יעד ($y$):** דירוג ממוצע (`average_rating`)  
@@ -189,7 +234,7 @@ with st.sidebar:
   st.divider()
 
   st.markdown(
-      '<div class="sidebar-header">📉 השוואת MSE מול Baseline</div>',
+      '<div class="sidebar-header">השוואת MSE מול Baseline</div>',
       unsafe_allow_html=True,
   )
   diff_pct = (
@@ -204,7 +249,7 @@ with st.sidebar:
   st.divider()
 
   st.markdown(
-      '<div class="sidebar-header">📐 משוואת המודל</div>',
+      '<div class="sidebar-header">משוואת המודל</div>',
       unsafe_allow_html=True,
   )
   st.latex(r"\hat{y} = w_1 \tilde{x}_1 + w_2 \tilde{x}_2 + w_3 \tilde{x}_3 + b")
@@ -213,12 +258,12 @@ with st.sidebar:
   )
 
 st.markdown(
-    '<div class="main-title">📚 Book Rating Predictor</div>',
+    '<div class="main-title">Book Rating Predictor</div>',
     unsafe_allow_html=True,
 )
 
 tab1, tab2 = st.tabs(
-    ["🔮 חיזוי בלייב (Predictor)", "🎮 משחק נגד המודל (Game)"]
+    ["חיזוי בלייב · Predictor", "משחק נגד המודל · Game"]
 )
 
 with tab1:
@@ -257,9 +302,9 @@ with tab1:
     st.markdown(
         f"""
         <div class="result-banner">
-            <div style="font-size: 1.2rem; color: #ffffff; font-weight: 700;">דירוג מנובא עבור ספר עם {pages_in} עמודים, {reviews_in:,} ביקורות ו-{ratings_in:,} דירוגים</div>
-            <div class="result-score">{pred_val:.2f} <span style="font-size: 2rem; color: #cbd5e0;">/ 5.0</span></div>
-            <div style="font-size: 0.95rem; color: #63b3ed; font-weight: 500;">מודל רגרסיה ליניארית לאחר נרמול • Test MSE: {model_mse:.4f}</div>
+            <div style="font-size: 1.08rem; color: #3E2C23; font-weight: 600;">דירוג מנובא עבור ספר עם {pages_in} עמודים, {reviews_in:,} ביקורות ו-{ratings_in:,} דירוגים</div>
+            <div class="result-score">{pred_val:.2f} <span style="font-size: 1.7rem; color: #8E7E73; font-family: 'Plus Jakarta Sans', sans-serif;">/ 5.0</span></div>
+            <div style="font-size: 0.9rem; color: #7A695E; font-weight: 500;">מודל רגרסיה ליניארית לאחר נרמול • Test MSE: {model_mse:.4f}</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -286,14 +331,14 @@ with tab2:
 
   if not st.session_state.book_game_started:
     st.markdown(
-        "<h3 style='text-align: center; color: #f6ad55;'>🎮 נצח את המודל (Beat the Model)</h3>",
+        "<h3 style='text-align: center; color: #3E2C23;'>נצח את המודל · Beat the Model</h3>",
         unsafe_allow_html=True,
     )
     st.markdown(
         """
-        <div style="background-color: #151923; padding: 20px; border-radius: 12px; border: 1px solid #4a5568;">
-        <h4 style="color: #f6ad55;">חוקי המשחק:</h4>
-        <ol style="color: #ffffff; font-size: 1rem; line-height: 1.8;">
+        <div class="game-card">
+        <h4 style="color: #8C5843; margin-top: 0;">חוקי המשחק:</h4>
+        <ol style="color: #2C241E; font-size: 1rem; line-height: 1.85; margin-bottom: 0;">
             <li>המשחק כולל <b>5 סיבובים</b>, ובכל סיבוב תוצג דוגמה של ספר אמיתי מהדאטה-סט.</li>
             <li>המשימה שלך היא לנחש את הדירוג הממוצע האמיתי של הספר על סמך מספר העמודים, הביקורות וסך הדירוגים.</li>
             <li>המודל ייתן חיזוי משלו במקביל!</li>
@@ -306,7 +351,7 @@ with tab2:
 
     st.write("")
     st.button(
-        "🚀 התחל משחק חדש",
+        "התחל משחק חדש",
         on_click=reset_book_game,
         use_container_width=True,
         type="primary",
@@ -315,7 +360,7 @@ with tab2:
   elif st.session_state.book_round >= len(game_dataset):
     st.balloons()
     st.markdown(
-        "<h3 style='text-align: center; color: #f6ad55;'>🏆 המשחק הסתיים!</h3>",
+        "<h3 style='text-align: center; color: #3E2C23;'>המשחק הסתיים!</h3>",
         unsafe_allow_html=True,
     )
 
@@ -324,25 +369,25 @@ with tab2:
     col_m.metric("הניקוד של המודל", f"{st.session_state.book_model_pts} נק'")
 
     if st.session_state.book_user_pts > st.session_state.book_model_pts:
-      st.success("🎉 כל הכבוד! ניצחת את המודל!")
+      st.success("כל הכבוד! ניצחת את המודל!")
     elif st.session_state.book_user_pts < st.session_state.book_model_pts:
-      st.error("🤖 המודל ניצח הפעם! נסי שוב.")
+      st.error("המודל ניצח הפעם! נסי שוב.")
     else:
-      st.info("🤝 תיקו! ביצועים מרשימים לשני הצדדים.")
+      st.info("תיקו! ביצועים מרשימים לשני הצדדים.")
 
-    st.markdown("### 📋 סיכום הסיבובים:")
+    st.markdown("### סיכום הסיבובים:")
     history_df = pd.DataFrame(st.session_state.book_history)
     st.dataframe(history_df, use_container_width=True)
 
     st.button(
-        "🔄 שחק שוב", on_click=reset_book_game, use_container_width=True
+        "שחק שוב", on_click=reset_book_game, use_container_width=True
     )
 
   else:
     book = game_dataset[st.session_state.book_round]
 
     st.markdown(
-        f"<h3 style='color: #f6ad55;'>סיבוב {st.session_state.book_round + 1} מתוך {len(game_dataset)}</h3>",
+        f"<h3 style='color: #3E2C23;'>סיבוב {st.session_state.book_round + 1} מתוך {len(game_dataset)}</h3>",
         unsafe_allow_html=True,
     )
 
@@ -355,10 +400,10 @@ with tab2:
     st.markdown(
         f"""
         <div class="game-card">
-            <h2 style="color: #f6ad55; margin-top: 0;">📖 הספר: {book['title']}</h2>
-            <p style="font-size: 1.1rem; color: #ffffff;">📄 <b>מספר עמודים:</b> {book['pages']}</p>
-            <p style="font-size: 1.1rem; color: #ffffff;">✍️ <b>ביקורות בטקסט:</b> {book['reviews']:,}</p>
-            <p style="font-size: 1.1rem; color: #ffffff;">⭐ <b>סך דירוגים:</b> {book['ratings']:,}</p>
+            <h2 style="color: #8C5843; margin-top: 0;">הספר: {book['title']}</h2>
+            <p style="font-size: 1.05rem; color: #2C241E;"><b>מספר עמודים:</b> {book['pages']}</p>
+            <p style="font-size: 1.05rem; color: #2C241E;"><b>ביקורות בטקסט:</b> {book['reviews']:,}</p>
+            <p style="font-size: 1.05rem; color: #2C241E; margin-bottom: 0;"><b>סך דירוגים:</b> {book['ratings']:,}</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -383,14 +428,14 @@ with tab2:
 
       if u_err < m_err:
         st.session_state.book_user_pts += 100
-        winner = "המשתמש 🙋‍♀️"
+        winner = "המשתמש"
       elif m_err < u_err:
         st.session_state.book_model_pts += 100
-        winner = "המודל 🤖"
+        winner = "המודל"
       else:
         st.session_state.book_user_pts += 100
         st.session_state.book_model_pts += 100
-        winner = "תיקו 🤝"
+        winner = "תיקו"
 
       st.session_state.book_history.append({
           "ספר": book["title"],
@@ -405,9 +450,9 @@ with tab2:
       )
 
       st.session_state.book_round += 1
-      st.button("לסיבוב הבא ➡️")
+      st.button("לסיבוב הבא")
 
 st.markdown(
-    '<div class="footer-text">פרויקט 3 • רגרסיה ליניארית • Streamlit</div>',
+    '<div class="footer-text">פרויקט 3 · רגרסיה ליניארית · Streamlit</div>',
     unsafe_allow_html=True,
 )
