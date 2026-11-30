@@ -1,6 +1,4 @@
-import streamlit
 import os
-import kagglehub
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LinearRegression
@@ -24,7 +22,7 @@ st.markdown(
         color: #ffffff;
         font-family: 'Inter', -apple-system, sans-serif;
     }
-    
+
     .main-title {
         color: #f6ad55;
         font-weight: 900;
@@ -56,7 +54,7 @@ st.markdown(
         color: #f6ad55;
         margin: 10px 0;
     }
-    
+
     .game-card {
         background-color: #151923;
         border: 1px solid #4a5568;
@@ -65,7 +63,7 @@ st.markdown(
         margin-bottom: 15px;
         color: #ffffff;
     }
-    
+
     [data-testid="stSidebar"] {
         background-color: #11141d !important;
         border-right: 1px solid #4a5568;
@@ -77,7 +75,7 @@ st.markdown(
         margin-top: 15px;
         margin-bottom: 10px;
     }
-    
+
     p, span, label, div {
         color: #edf2f7;
     }
@@ -97,11 +95,8 @@ st.markdown(
 
 @st.cache_data
 def load_clean_books():
-  path = kagglehub.dataset_download(
-      "imtkaggleteam/book-recommendation-good-book-api"
-  )
-  csv_files = [f for f in os.listdir(path) if f.endswith(".csv")]
-  df = pd.read_csv(os.path.join(path, csv_files[0]), on_bad_lines="skip")
+  csv_path = "books_data.csv" if os.path.exists("books_data.csv") else "books.csv"
+  df = pd.read_csv(csv_path, on_bad_lines="skip")
   df.columns = df.columns.str.strip()
 
   feature_cols = ["num_pages", "text_reviews_count", "ratings_count"]
